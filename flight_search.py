@@ -5,9 +5,8 @@ import requests
 from dotenv import load_dotenv
 
 load_dotenv(".venv/.env")
-AMADEUS_ENDPOINT =  "test.api.amadeus.com"
 TOKEN_ENDPOINT = "https://test.api.amadeus.com/v1/security/oauth2/token"
-SHOP_ENDPOINT = "https://test.api.amadeus.com/v1/shopping/flight-offers"
+SHOP_ENDPOINT = "https://test.api.amadeus.com/v2/shopping/flight-offers"
 IATA_ENDPOINT = "https://test.api.amadeus.com/v1/reference-data/locations/cities"
 
 class FlightSearch:
@@ -23,6 +22,7 @@ class FlightSearch:
                 "client_id": self.apikey,
                 "client_secret": self.secret}
         response = requests.post(TOKEN_ENDPOINT, headers=header, data=data)
+        print(f"Your token expires in {response.json()['expires_in']} seconds")
         return response.json()['access_token']
 
     def get_flight_code(self, city):
@@ -43,21 +43,21 @@ class FlightSearch:
             return "Not Found"
         return res
 
-    def check_flights(self, origin, destination, date, return_date, cheapest):
+    def check_flights(self, origin, destination, date, return_date):
         header = {"Authorization": f"Bearer {self.token}"}
         param = {"originLocationCode": origin,
-                 "destinationLocationCode": destination,
-                 "departureDate": date,
-                 "returnDate": return_date,
-                 "adults": "1",
-                 "currencyCode": "EUR",
-                 "nonStop": "true",
-                 "maxPrice": cheapest
+            "destinationLocationCode": destination,
+            "departureDate": date,
+            "returnDate": return_date,
+            "adults": 1,
+            "nonStop": "false",
+            "currencyCode": "EUR",
+            "max": "3",
         }
         response = requests.get(SHOP_ENDPOINT, headers=header, params=param)
         try:
             res = response.json()
-            pprint.pprint(res)
         except IndexError:
             print(f"IndexError: No IATA code found for {origin}.")
+            return "N/A"
         return res

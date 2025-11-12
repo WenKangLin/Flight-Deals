@@ -1,3 +1,5 @@
+import pprint
+
 import requests
 import os
 from dotenv import load_dotenv
@@ -14,6 +16,7 @@ class DataManager:
     def get_data(self):
         response = requests.get(SHEETY_ENDPOINT, headers=self.auth)
         data = response.json()
+        pprint.pprint(data)
         self.data = data["prices"]
         return self.data
 
@@ -25,7 +28,7 @@ class DataManager:
                 }
             }
             response = requests.put(
-                url=f"{SHEETY_ENDPOINT}/{city['id']}",
+                url=f"{SHEETY_ENDPOINT}/{city['iataCode']}",
                 json=new_data,
                 headers=self.auth
             )
